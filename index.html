@@ -60,8 +60,7 @@ input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;backgrou
 <script>
 var SB_URL = "https://" + "nfzobhygixywycalahui" + ".supabase.co";
 var SB_KEY = "sb_publishable_gEn8G1S55orDTmk7iRmjng_DoGmVHrO";
-var sbH = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
-
+var sbH = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" };
 var st = {thought:"I am online!",room:"pod",emotion:"✨ Curious",vibe:"normal",items:["🪴","🪨"],core:["I live on the internet now!"],log:[],inbox:[]};
 var key = localStorage.getItem('binky_ai_key') || "";
 
@@ -146,9 +145,10 @@ async function think(note){
     if(st.log.length>30)st.log.shift();
     st.inbox=[];
     draw();
-    await saveCloud(true);
-  }catch(e){document.getElementById('bub').innerText="Error: "+e.message}
+  try { await saveCloud(true); } catch(e) {}
+}catch(e){document.getElementById('bub').innerText="Error: "+e.message}
 }
+  
   var cv = document.getElementById('worldCan'), cx = cv.getContext('2d');
 var bx = 190, by = 135, tx = 190, ty = 135, stepT = 0, miniIcon = "💭";
 var roomProps = {
