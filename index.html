@@ -92,7 +92,7 @@ async function loadCloud(){
   var copy=JSON.parse(JSON.stringify(st));
   delete copy.inbox;
   var body={state:copy};
-  if(clearInbox) body.inbox=[];
+  if(clearInbox) body.inbox="{}";
   var r=await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{method:"PATCH",headers:sbH,body:JSON.stringify(body)});
   if(!r.ok) document.getElementById('bub').innerText="Save error "+r.status+": "+await r.text();
 } 
@@ -163,7 +163,7 @@ if (note && (note.toLowerCase().indexOf("gift") !== -1 || note.toLowerCase().ind
     if(st.log.length>30)st.log.shift();
     st.inbox=[];
     draw();
-  try { await saveCloud(true); } catch(e) {}
+  await saveCloud(true);
 }catch(e){document.getElementById('bub').innerText="Error: "+e.message}
 }
   
