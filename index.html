@@ -58,7 +58,7 @@ input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;backgrou
 <div class="box"><strong>💎 Permanent Core Memories</strong><div id="mems"></div></div>
 <div class="box"><strong>📓 Binky's Mind</strong><div id="log"></div></div>
 <script>
-var SB_URL = "https://" + "nfzobhygixvwycalahui" + ".supabase.co";
+var SB_URL = "https://" + "nfzobhygixywycalahui" + ".supabase.co";
 var SB_KEY = "sb_publishable_gEn8G1S55orDTmk7iRmjng_DoGmVHrO";
 var sbH = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
 
@@ -129,7 +129,7 @@ async function think(note){
   var p="You are Binky, an expressive autonomous tiny alien monster living on a public website. Current room: "+(st.room||"pod")+". Current emotion: "+(st.emotion||"Curious")+". CORE MEMORIES: "+core+". Recent: "+hist+". "+act+' Reply ONLY JSON: {"emotion":"1 emoji + 1-2 word emotion","vibe":"normal or hyper or sleepy or wiggly","thought":"short speech bubble","diary":"2-3 sentence diary entry","room":"pod or terrarium or roof or nest or kitchen or library or spa or arcade","newMemory":"permanent fact/joke to keep forever or empty string","emoji":"optional 1 emoji or empty"}';
   try{
     var host="https://"+"generativelanguage"+".googleapis.com";
-    var u=host+"/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
+    var u=host+"/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key);
     var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{temperature:1.0,responseMimeType:"application/json"}})});
     var d=await r.json();if(d.error)throw new Error(d.error.message);
     var uObj=JSON.parse(d.candidates[0].content.parts[0].text);
