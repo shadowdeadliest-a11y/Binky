@@ -149,6 +149,77 @@ async function think(note){
     await saveCloud(true);
   }catch(e){document.getElementById('bub').innerText="Error: "+e.message}
 }
+  var cv = document.getElementById('worldCan'), cx = cv.getContext('2d');
+var bx = 190, by = 135, tx = 190, ty = 135, stepT = 0, miniIcon = "💭";
+var roomProps = {
+  pod: [{x:65,y:125,i:"🛸"},{x:310,y:135,i:"🪴"},{x:190,y:105,i:"🪟"}],
+  terrarium: [{x:70,y:135,i:"🍄"},{x:200,y:125,i:"🌿"},{x:315,y:135,i:"🪲"}],
+  roof: [{x:80,y:125,i:"🔭"},{x:280,y:115,i:"✨"},{x:190,y:140,i:"🛰️"}],
+  nest: [{x:85,y:135,i:"🛏️"},{x:295,y:135,i:"🧸"},{x:195,y:120,i:"🕯️"}],
+  kitchen: [{x:75,y:130,i:"🍳"},{x:295,y:130,i:"🧁"},{x:190,y:125,i:"🧊"}],
+  library: [{x:75,y:125,i:"📚"},{x:300,y:130,i:"📜"},{x:195,y:135,i:"🛋️"}],
+  spa: [{x:85,y:135,i:"🛁"},{x:295,y:130,i:"🫧"},{x:190,y:125,i:"🕯️"}],
+  arcade: [{x:80,y:130,i:"🕹️"},{x:295,y:130,i:"🏆"},{x:190,y:135,i:"🎲"}]
+};
+cv.addEventListener('click', function(e) {
+  var r = cv.getBoundingClientRect();
+  tx = Math.max(30, Math.min(350, (e.clientX - r.left) * (380 / r.width)));
+  ty = Math.max(95, Math.min(168, (e.clientY - r.top) * (190 / r.height)));
+  miniIcon = "❗";
+});
+setInterval(function() {
+  if (Math.hypot(tx - bx, ty - by) < 6 && st.vibe !== "sleepy") {
+    var props = roomProps[st.room || "pod"] || roomProps.pod;
+    if (Math.random() < 0.6) {
+      var p = props[Math.floor(Math.random() * props.length)];
+      tx = p.x; ty = Math.min(165, p.y + 12); miniIcon = p.i;
+    } else {
+      tx = 40 + Math.random() * 300; ty = 100 + Math.random() * 65;
+      miniIcon = (st.emotion || "✨").split(" ")[0];
+    }
+  }
+}, 3200);
+function loopWorld() {
+  var rm = st.room || "pod";
+  var bg = {pod:"#141b38",terrarium:"#102b21",roof:"#0b0f24",nest:"#281530",kitchen:"#291c10",library:"#191633",spa:"#0e2630",arcade:"#240f30"};
+  cx.fillStyle = bg[rm] || "#141b38"; cx.fillRect(0, 0, 380, 190);
+  cx.fillStyle = "rgba(255,255,255,0.06)"; cx.fillRect(0, 92, 380, 98);
+  var props = roomProps[rm] || roomProps.pod;
+  cx.fillStyle = "#ffffff"; cx.font = "24px sans-serif"; cx.textAlign = "center";
+  for (var i = 0; i < props.length; i++) cx.fillText(props[i].i, props[i].x, props[i].y);
+  var dx = tx - bx, dy = ty - by, dist = Math.hypot(dx, dy);
+  var spd = st.vibe === "hyper" ? 2.1 : (st.vibe === "sleepy" ? 0.4 : 1.1);
+  if (dist > 2) { bx += (dx / dist) * spd; by += (dy / dist) * spd; stepT += 0.25; } else { stepT += 0.04; }
+  var bob = Math.sin(stepT) * (dist > 2 ? 3.5 : 1.5);
+  var footL = dist > 2 ? Math.sin(stepT) * 4 : 0, footR = dist > 2 ? -Math.sin(stepT) * 4 : 0;
+  cx.fillStyle = "rgba(0,0,0,0.35)"; cx.beginPath(); cx.ellipse(bx, by + 18, 18, 6, 0, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = "#52d681"; cx.beginPath(); cx.arc(bx - 9, by + 15 + footL, 5, 0, Math.PI * 2); cx.fill();
+  cx.beginPath(); cx.arc(bx + 9, by + 15 + footR, 5, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = "#7ef9a9"; cx.beginPath(); cx.roundRect(bx - 18, by - 16 + bob, 36, 30, 16); cx.fill();
+  cx.strokeStyle = "#7ef9a9"; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(bx, by - 16 + bob); cx.lineTo(bx + Math.sin(stepT * 0.5) * 4, by - 27 + bob); cx.stroke();
+  cx.fillStyle = "#ff79c6"; cx.beginPath(); cx.arc(bx + Math.sin(stepT * 0.5) * 4, by - 29 + bob, 4.5, 0, Math.PI * 2); cx.fill();
+  var blink = (Math.floor(Date.now() / 200) % 22 === 0) || st.vibe === "sleepy";
+  cx.fillStyle = "#fff";
+  if (!blink) {
+    cx.beginPath(); cx.arc(bx - 7, by - 4 + bob, 5, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(bx + 7, by - 4 + bob, 5, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = "#101324";
+    var lookX = dx > 4 ? 1.5 : (dx < -4 ? -1.5 : 0);
+    cx.beginPath(); cx.arc(bx - 7 + lookX, by - 4 + bob, 2.5, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(bx + 7 + lookX, by - 4 + bob, 2.5, 0, Math.PI * 2); cx.fill();
+  } else {
+    cx.strokeStyle = "#101324"; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(bx - 11, by - 4 + bob); cx.lineTo(bx - 3, by - 4 + bob); cx.stroke();
+    cx.beginPath(); cx.moveTo(bx + 3, by - 4 + bob); cx.lineTo(bx + 11, by - 4 + bob); cx.stroke();
+  }
+  cx.font = "14px sans-serif"; cx.fillText(miniIcon, bx + 20, by - 24 + bob);
+  requestAnimationFrame(loopWorld);
+}
+loopWorld();
+loadCloud();
+if (key) setTimeout(think, 1500);
+setInterval(function() { if (key && !document.hidden) think(); else loadCloud(); }, 60000);
+
 </script>
 
 </body>
