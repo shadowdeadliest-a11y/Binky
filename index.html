@@ -53,6 +53,12 @@ input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;backgrou
 </div>
 <div class="box">
   <small>Talk to Binky, tell him where to go, or drop a treat:</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+    <button style="background:#7ef9a9;color:#0f172a;font-size:.75rem;padding:5px 9px;" onclick="giftWish()">🌠 Grant Current Wish</button>
+    <button style="background:#262e54;color:#eef2ff;font-size:.75rem;padding:5px 9px;" onclick="quickGift('a crunchy glow-beetle 🪲')">🪲 Glow-Beetle</button>
+    <button style="background:#262e54;color:#eef2ff;font-size:.75rem;padding:5px 9px;" onclick="quickGift('a warm space-muffin 🧁')">🧁 Muffin</button>
+    <button style="background:#262e54;color:#eef2ff;font-size:.75rem;padding:5px 9px;" onclick="quickGift('a shiny mystery gift 🎁')">🎁 Mystery Gift</button>
+  </div>
   <div style="display:flex;gap:6px"><input id="msg" placeholder="Chat or drop a snack..."><button style="margin-top:6px" onclick="send()">Send</button></div>
 </div>
   <div class="box">
@@ -106,7 +112,8 @@ function draw(){
   document.getElementById('mems').innerHTML=(st.core||[]).map(c=>'<span class="mem">✨ '+c+'</span>').join('');
   document.getElementById('log').innerHTML=(st.log||[]).slice().reverse().map(x=>'<div class="entry"><b>'+x.t+' ('+(x.emo||'Feeling')+')</b>: '+x.m+'</div>').join('');
 }
-
+function quickGift(item){ document.getElementById('msg').value = "Gift: " + item; send(); }
+function giftWish(){ quickGift(st.wish || "a crunchy glow-beetle 🪲"); }
 async function send(){
   var i=document.getElementById('msg'),v=i.value.trim();
   if(!v)return;
