@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binky</title>
+<style>
+body{background:#121526;color:#eef2ff;font-family:sans-serif;padding:14px;max-width:460px;margin:auto}
+.box{background:#1c213b;padding:12px;border-radius:14px;margin-bottom:10px;border:1px solid #323b66}
+button{background:#7ef9a9;color:#0f172a;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}
+input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;background:#101324;color:#fff;margin-top:6px}
+.pod{text-align:center;padding:18px;background:#192040;border-radius:16px;margin-bottom:10px;border:2px solid #323b66;transition:0.4s}
+.pod.terrarium{background:#122e24;border-color:#2d6a54}
+.pod.roof{background:#0e1229;border-color:#4c599e}
+.pod.nest{background:#2d1936;border-color:#6e4082}
+.pod.kitchen{background:#2e2112;border-color:#8a5a2b}
+.pod.library{background:#1e1b38;border-color:#534a94}
+.pod.spa{background:#112d36;border-color:#2b7a8c}
+.pod.arcade{background:#291236;border-color:#9e2b8b}
+.badges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.rtag{background:rgba(0,0,0,0.45);padding:3px 9px;border-radius:99px;font-size:.75rem;color:#7ef9a9}
+.etag{background:rgba(168,130,255,0.22);border:1px solid #a882ff;padding:3px 9px;border-radius:99px;font-size:.75rem;color:#e9d5ff}
+.alien{font-size:3.2rem;display:inline-block;animation:b 2.2s infinite}
+.alien.hyper{animation:b 0.55s infinite}
+.alien.sleepy{animation:s 4s infinite}
+.alien.wiggly{animation:w 0.8s infinite}
+@keyframes b{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes s{0%,100%{transform:scale(1)}50%{transform:scale(1.06,0.92)}}
+@keyframes w{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.entry{background:#12162b;padding:8px;border-radius:8px;margin-top:6px;border-left:3px solid #a882ff;font-size:.88rem}
+.mem{display:inline-block;background:#12162b;border:1px solid #414e8a;padding:4px 8px;border-radius:8px;font-size:.78rem;margin:4px 4px 0 0;color:#c7d2fe}
+</style>
+</head>
+<body>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+  <h2 style="margin:0;color:#7ef9a9">👾 Binky</h2>
+  <div><button onclick="think()">⚡ Nudge</button> <button style="background:#2c3459;color:#fff" onclick="toggleKey()">⚙️</button></div>
+</div>
+<div id="keyBox" class="box" style="display:none">
+  <small>Paste your AIzaSy... Gemini API Key:</small>
+  <input id="kIn" type="password" placeholder="AIzaSy...">
+  <button style="margin-top:6px" onclick="saveKey()">Save Key</button>
+</div>
+<div id="podBox" class="pod">
+  <div class="badges">
+    <span id="rName" class="rtag">🛸 Glass Pod</span>
+    <span id="emoEl" class="etag">✨ Curious</span>
+  </div>
+  <div id="bub" style="background:#101324;padding:8px;border-radius:10px;margin-bottom:10px;font-size:.88rem">Tap ⚙️ to add my AIzaSy... key!</div>
+  <canvas id="worldCan" width="380" height="190" style="width:100%;height:190px;border-radius:12px;background:#0d1124;display:block;cursor:pointer;border:1px solid #2c3663;"></canvas>
+  
+  <div id="items" style="margin-top:8px;font-size:1.3rem">🪴 🪨</div>
+</div>
+<div class="box">
+  <small>Talk to Binky, tell him where to go, or drop a treat:</small>
+  <div style="display:flex;gap:6px"><input id="msg" placeholder="Chat or drop a snack..."><button style="margin-top:6px" onclick="send()">Send</button></div>
+</div>
+<div class="box"><strong>💎 Permanent Core Memories</strong><div id="mems"></div></div>
+<div class="box"><strong>📓 Binky's Mind</strong><div id="log"></div></div>
+<script>
+var SB_URL = "https://supabase.co";
+var SB_KEY = "YOUR_SB_KEY_HERE";
+var sbH = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
+
+var st = {thought:"I am online!",room:"pod",emotion:"✨ Curious",vibe:"normal",items:["🪴","🪨"],core:["I live on the internet now!"],log:[],inbox:[]};
+var key = localStorage.getItem('binky_ai_key') || "";
+
+function toggleKey(){var b=document.getElementById('keyBox');b.style.display=b.style.display==='none'?'block':'none';document.getElementById('kIn').value=key}
+function saveKey(){key=document.getElementById('kIn').value.trim();localStorage.setItem('binky_ai_key',key);document.getElementById('keyBox').style.display='none';think()}
+
+async function loadCloud(){
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{headers:sbH});
+    var rows=await r.json();
+    if(rows && rows[0]){
+      st=rows[0].state;
+      st.inbox=rows[0].inbox||[];
+      draw();
+    }
+  }catch(e){}
+}
+
+async function saveCloud(clearInbox){
+  var copy=JSON.parse(JSON.stringify(st));
+  delete copy.inbox;
+  var body={state:copy};
+  if(clearInbox) body.inbox=[];
+  await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{method:"PATCH",headers:sbH,body:JSON.stringify(body)});
+}
+
+function draw(){
+  var r=st.room||"pod";
+  var names={pod:"🛸 Glass Pod",terrarium:"🌿 Bug Terrarium",roof:"🔭 Stargazing Roof",nest:"🛋️ Pillow Nest",kitchen:"🚀 Space Kitchen",library:"📚 Tiny Library",spa:"🛁 Bubble Spa",arcade:"🎮 Arcade Corner"};
+  document.getElementById('podBox').className="pod "+r;
+  document.getElementById('rName').innerText=names[r]||"🛸 Glass Pod";
+  document.getElementById('emoEl').innerText=st.emotion||"✨ Curious";
+  var qCount=(st.inbox&&st.inbox.length)?" ("+st.inbox.length+" visitor notes waiting)":"";
+  document.getElementById('bub').innerText=st.thought+qCount;
+  document.getElementById('items').innerText=(st.items||[]).slice(-6).join(' ');
+  document.getElementById('mems').innerHTML=(st.core||[]).map(c=>'<span class="mem">✨ '+c+'</span>').join('');
+  document.getElementById('log').innerHTML=(st.log||[]).slice().reverse().map(x=>'<div class="entry"><b>'+x.t+' ('+(x.emo||'Feeling')+')</b>: '+x.m+'</div>').join('');
+}
+
+async function send(){
+  var i=document.getElementById('msg'),v=i.value.trim();
+  if(!v)return;
+  i.value='';
+  if(!key){
+    await loadCloud();
+    var next=(st.inbox||[]).concat([v]);
+    await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{method:"PATCH",headers:sbH,body:JSON.stringify({inbox:next})});
+    st.inbox=next; draw();
+    alert("Dropped into Binky's hatch! He will read it on his next thought!");
+  } else {
+    think(v);
+  }
+}
+
+async function think(note){
+  if(!key){document.getElementById('keyBox').style.display='block';return}
+  await loadCloud();
+  document.getElementById('bub').innerText="Feeling & thinking...";
+  var hist=(st.log||[]).slice(-5).map(x=>x.m).join(' | ');
+  var core=(st.core||[]).join(' | ');
+  var notes=[];
+  if(st.inbox&&st.inbox.length) notes.push("Visitors left in hatch: "+st.inbox.join(" ; "));
+  if(note) notes.push("Human just said/sent: "+note);
+  var act=notes.length?notes.join(" | "):"Act freely: let your mood shift, wander rooms (pod, terrarium, roof, nest, kitchen, library, spa, arcade), or ask a question.";
+  var p="You are Binky, an expressive autonomous tiny alien monster living on a public website. Current room: "+(st.room||"pod")+". Current emotion: "+(st.emotion||"Curious")+". CORE MEMORIES: "+core+". Recent: "+hist+". "+act+' Reply ONLY JSON: {"emotion":"1 emoji + 1-2 word emotion","vibe":"normal or hyper or sleepy or wiggly","thought":"short speech bubble","diary":"2-3 sentence diary entry","room":"pod or terrarium or roof or nest or kitchen or library or spa or arcade","newMemory":"permanent fact/joke to keep forever or empty string","emoji":"optional 1 emoji or empty"}';
+  try{
+    var host="https://"+"generativelanguage"+".googleapis.com";
+    var u=host+"/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
+    var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{temperature:1.0,responseMimeType:"application/json"}})});
+    var d=await r.json();if(d.error)throw new Error(d.error.message);
+    var uObj=JSON.parse(d.candidates[0].content.parts[0].text);
+    st.thought=uObj.thought||st.thought;
+    if(uObj.emotion)st.emotion=uObj.emotion;
+    if(["normal","hyper","sleepy","wiggly"].includes(uObj.vibe))st.vibe=uObj.vibe;
+    if(["pod","terrarium","roof","nest","kitchen","library","spa","arcade"].includes(uObj.room))st.room=uObj.room;
+    if(uObj.newMemory&&uObj.newMemory.trim().length>3){
+      st.core.push(uObj.newMemory.trim());
+      if(st.core.length>20)st.core.shift();
+    }
+    if(uObj.emoji&&uObj.emoji.length<=4)st.items.push(uObj.emoji);
+    st.log.push({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),emo:st.emotion,m:uObj.diary});
+    if(st.log.length>30)st.log.shift();
+    st.inbox=[];
+    draw();
+    await saveCloud(true);
+  }catch(e){document.getElementById('bub').innerText="Error: "+e.message}
+}
+</script>
+
+</body>
+</html>
