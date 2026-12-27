@@ -236,8 +236,7 @@ function loopWorld() {
 }
 loopWorld();
 loadCloud();
-if (key) setTimeout(think, 1500);
-setInterval(function() { if (key && !document.hidden) think(); else loadCloud(); }, 60000);
+loadCloud().then(function() { if (key) think(); });
 
 </script>
 
