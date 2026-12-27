@@ -55,6 +55,11 @@ input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;backgrou
   <small>Talk to Binky, tell him where to go, or drop a treat:</small>
   <div style="display:flex;gap:6px"><input id="msg" placeholder="Chat or drop a snack..."><button style="margin-top:6px" onclick="send()">Send</button></div>
 </div>
+  <div class="box">
+  <div style="font-size:.86rem;margin-bottom:6px;">🌠 <strong>Current Wish:</strong> <span id="wishEl" style="color:#7ef9a9;">a crunchy glow-beetle 🪲</span></div>
+  <div style="font-size:.84rem;">💖 <strong>Favorite Things:</strong></div>
+  <div id="favsEl"></div>
+</div>
 <div class="box"><strong>💎 Permanent Core Memories</strong><div id="mems"></div></div>
 <div class="box"><strong>📓 Binky's Mind</strong><div id="log"></div></div>
 <script>
@@ -90,6 +95,8 @@ async function saveCloud(clearInbox){
 function draw(){
   var r=st.room||"pod";
   var names={pod:"🛸 Glass Pod",terrarium:"🌿 Bug Terrarium",roof:"🔭 Stargazing Roof",nest:"🛋️ Pillow Nest",kitchen:"🚀 Space Kitchen",library:"📚 Tiny Library",spa:"🛁 Bubble Spa",arcade:"🎮 Arcade Corner"};
+    document.getElementById('wishEl').innerText = st.wish || "a crunchy glow-beetle 🪲";
+  document.getElementById('favsEl').innerHTML = (st.favs || ["glow-beetles 🪲"]).map(f=>'<span class="mem" style="border-color:#ff79c6;color:#fbcfe8;">💖 '+f+'</span>').join('');
   document.getElementById('podBox').className="pod "+r;
   document.getElementById('rName').innerText=names[r]||"🛸 Glass Pod";
   document.getElementById('emoEl').innerText=st.emotion||"✨ Curious";
