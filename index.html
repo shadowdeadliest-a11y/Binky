@@ -77,7 +77,6 @@ var key = localStorage.getItem('binky_ai_key') || "";
 
 function toggleKey(){var b=document.getElementById('keyBox');b.style.display=b.style.display==='none'?'block':'none';document.getElementById('kIn').value=key}
 function saveKey(){key=document.getElementById('kIn').value.trim();localStorage.setItem('binky_ai_key',key);document.getElementById('keyBox').style.display='none';think()}
-
 async function loadCloud(){
   try{
     var r=await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{headers:sbH});
@@ -89,7 +88,6 @@ async function loadCloud(){
     }
   }catch(e){}
 }
-
 async function saveCloud(clearInbox){
   var copy=JSON.parse(JSON.stringify(st));
   delete copy.inbox;
@@ -101,7 +99,7 @@ async function saveCloud(clearInbox){
 function draw(){
   var r=st.room||"pod";
   var names={pod:"🛸 Glass Pod",terrarium:"🌿 Bug Terrarium",roof:"🔭 Stargazing Roof",nest:"🛋️ Pillow Nest",kitchen:"🚀 Space Kitchen",library:"📚 Tiny Library",spa:"🛁 Bubble Spa",arcade:"🎮 Arcade Corner"};
-    document.getElementById('wishEl').innerText = st.wish || "a crunchy glow-beetle 🪲";
+  document.getElementById('wishEl').innerText = st.wish || "a crunchy glow-beetle 🪲";
   document.getElementById('favsEl').innerHTML = (st.favs || ["glow-beetles 🪲"]).map(f=>'<span class="mem" style="border-color:#ff79c6;color:#fbcfe8;">💖 '+f+'</span>').join('');
   document.getElementById('podBox').className="pod "+r;
   document.getElementById('rName').innerText=names[r]||"🛸 Glass Pod";
