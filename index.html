@@ -52,6 +52,7 @@ input{width:100%;padding:8px;border-radius:8px;border:1px solid #3c4675;backgrou
   <div id="items" style="margin-top:8px;font-size:1.3rem">🪴 🪨</div>
 </div>
 <div class="box">
+    <div style="max-width:220px;margin:0 auto 8px;font-size:.75rem;color:#9aa4c4;">🍽️ Fullness: <span id="hunTxt" style="color:#7ef9a9;font-weight:bold;">80%</span><div style="height:6px;background:#0d1124;border-radius:99px;margin-top:3px;overflow:hidden;"><div id="hunBar" style="height:100%;width:80%;background:#7ef9a9;transition:0.4s;"></div></div></div>
   <small>Talk to Binky, tell him where to go, or drop a treat:</small>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
     <button style="background:#7ef9a9;color:#0f172a;font-size:.75rem;padding:5px 9px;" onclick="giftWish()">🌠 Grant Current Wish</button>
@@ -99,6 +100,10 @@ async function saveCloud(clearInbox){
 function draw(){
   var r=st.room||"pod";
   var names={pod:"🛸 Glass Pod",terrarium:"🌿 Bug Terrarium",roof:"🔭 Stargazing Roof",nest:"🛋️ Pillow Nest",kitchen:"🚀 Space Kitchen",library:"📚 Tiny Library",spa:"🛁 Bubble Spa",arcade:"🎮 Arcade Corner"};
+    var f = typeof st.full === "number" ? st.full : 80;
+  document.getElementById('hunTxt').innerText = f + "%";
+  document.getElementById('hunBar').style.width = f + "%";
+  document.getElementById('hunBar').style.background = f < 30 ? "#ff79c6" : "#7ef9a9";
   document.getElementById('wishEl').innerText = st.wish || "a crunchy glow-beetle 🪲";
   document.getElementById('favsEl').innerHTML = (st.favs || ["glow-beetles 🪲"]).map(f=>'<span class="mem" style="border-color:#ff79c6;color:#fbcfe8;">💖 '+f+'</span>').join('');
   document.getElementById('podBox').className="pod "+r;
@@ -137,7 +142,10 @@ async function think(note){
   if(st.inbox&&st.inbox.length) notes.push("Visitors left in hatch: "+st.inbox.join(" ; "));
   if(note) notes.push("Human just said/sent: "+note);
   var act=notes.length?notes.join(" | "):"Act freely: let your mood shift, wander rooms (pod, terrarium, roof, nest, kitchen, library, spa, arcade), or ask a question.";
-  var p="You are Binky, an expressive autonomous tiny alien monster living on a public website. Current room: "+(st.room||"pod")+". Current emotion: "+(st.emotion||"Curious")+". CORE MEMORIES: "+core+". Recent: "+hist+". "+act+' Reply ONLY JSON: {"emotion":"1 emoji + 1-2 word emotion","vibe":"normal or hyper or sleepy or wiggly","thought":"short speech bubble","diary":"2-3 sentence diary entry","room":"pod or terrarium or roof or nest or kitchen or library or spa or arcade","newMemory":"permanent fact/joke to keep forever or empty string","emoji":"optional 1 emoji or empty"}';
+  st.full = Math.max(5, (typeof st.full === "number" ? st.full : 80) - 6);
+if (note && (note.toLowerCase().indexOf("gift") !== -1 || note.toLowerCase().indexOf("beetle") !== -1 || note.toLowerCase().indexOf("muffin") !== -1 || note.toLowerCase().indexOf("eat") !== -1)) st.full = Math.min(100, st.full + 35);
+  var p="You are Binky, an expressive autonomous tiny alien monster living on a public website. Current room: "+(st.room||"pod")+".Fullness: "+st.full+"% (if below 35%, complain about your rumbling tummy and ask for food!). 
+ Current emotion: "+(st.emotion||"Curious")+". CORE MEMORIES: "+core+". Recent: "+hist+". "+act+' Reply ONLY JSON: {"emotion":"1 emoji + 1-2 word emotion","vibe":"normal or hyper or sleepy or wiggly","thought":"short speech bubble","diary":"2-3 sentence diary entry","room":"pod or terrarium or roof or nest or kitchen or library or spa or arcade","newMemory":"permanent fact/joke to keep forever or empty string","emoji":"optional 1 emoji or empty"}';
   try{
     var host="https://"+"generativelanguage"+".googleapis.com";
     var u=host+"/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
