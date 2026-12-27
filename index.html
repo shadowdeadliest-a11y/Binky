@@ -75,7 +75,6 @@ var SB_KEY = "sb_publishable_gEn8G1S55orDTmk7iRmjng_DoGmVHrO";
 var sbH = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" };
 var st = {thought:"I am online!",room:"pod",emotion:"✨ Curious",vibe:"normal",items:["🪴","🪨"],core:["I live on the internet now!"],log:[],inbox:[]};
 var key = localStorage.getItem('binky_ai_key') || "";
-
 function toggleKey(){var b=document.getElementById('keyBox');b.style.display=b.style.display==='none'?'block':'none';document.getElementById('kIn').value=key}
 function saveKey(){key=document.getElementById('kIn').value.trim();localStorage.setItem('binky_ai_key',key);document.getElementById('keyBox').style.display='none';think()}
 async function loadCloud(){
@@ -89,14 +88,14 @@ async function loadCloud(){
     }
   }catch(e){}
 }
-async function saveCloud(clearInbox){
+ async function saveCloud(clearInbox){
   var copy=JSON.parse(JSON.stringify(st));
   delete copy.inbox;
   var body={state:copy};
   if(clearInbox) body.inbox=[];
-  await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{method:"PATCH",headers:sbH,body:JSON.stringify(body)});
-}
-
+  var r=await fetch(SB_URL+"/rest/v1/binky_world?id=eq.1",{method:"PATCH",headers:sbH,body:JSON.stringify(body)});
+  if(!r.ok) document.getElementById('bub').innerText="Save error "+r.status+": "+await r.text();
+} 
 function draw(){
   var r=st.room||"pod";
   var names={pod:"🛸 Glass Pod",terrarium:"🌿 Bug Terrarium",roof:"🔭 Stargazing Roof",nest:"🛋️ Pillow Nest",kitchen:"🚀 Space Kitchen",library:"📚 Tiny Library",spa:"🛁 Bubble Spa",arcade:"🎮 Arcade Corner"};
@@ -235,7 +234,6 @@ function loopWorld() {
   requestAnimationFrame(loopWorld);
 }
 loopWorld();
-loadCloud();
 loadCloud().then(function() { if (key) think(); });
 
 </script>
